@@ -1,0 +1,2017 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="style.css">
+    <title>Alpine Ascents · glass UI</title>
+    <link rel="icon" href="logo.png">
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <!-- Swiper CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+    <style>
+      /* ----- RESET / BASE (iOS 26 glass vibe) ----- */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: 'Poppins', -apple-system, 'Helvetica Neue', 'Segoe UI', Roboto, sans-serif;
+        background: #0b0d12;
+        color: #f5f7fb;
+        overflow-x: hidden;
+      }
+
+      /* ----- GLASS UTILITY ----- */
+      .glass {
+        background: rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(18px) saturate(180%);
+        -webkit-backdrop-filter: blur(18px) saturate(180%);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        border-radius: 48px;
+      }
+
+      /* ----- HERO (fullscreen swiper) ----- */
+      .hero {
+        width: 100%;
+        position: relative;
+      }
+      .heroSwiper,
+      .swiper-slide {
+        width: 100%;
+        height: 100vh;
+      }
+      .heroSwiper {
+        overflow: hidden;
+        position: relative;
+        display: block;
+        z-index: 1;
+      }
+      .swiper-wrapper {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        width: 100%;
+        height: 100%;
+        box-sizing: content-box;
+        transition-property: transform;
+      }
+      .swiper-fade .swiper-slide {
+        pointer-events: none;
+        transition-property: opacity;
+      }
+      .swiper-fade .swiper-slide-active {
+        pointer-events: auto;
+      }
+      .heroSwiper:not(.swiper-initialized) .swiper-wrapper {
+        position: relative;
+        height: 100%;
+      }
+      .heroSwiper:not(.swiper-initialized) .swiper-slide {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.75s ease, transform 0.75s ease;
+      }
+      .heroSwiper:not(.swiper-initialized) .swiper-slide.fallback-active {
+        opacity: 1;
+        pointer-events: auto;
+        z-index: 2;
+      }
+      .swiper-slide {
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .swiper-slide img,
+      .swiper-slide video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        will-change: transform;
+      }
+      .swiper-slide-active img,
+      .swiper-slide-active video {
+        transform: scale(1.08);
+      }
+
+      .overlay {
+        background: linear-gradient(145deg, rgba(0, 0, 0, 0.15) 0%, rgba(0, 0, 0, 0.05) 40%, rgba(0, 0, 0, 0.20) 100%);
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        pointer-events: none;
+      }
+
+      .content {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+        color: #fff;
+        z-index: 10;
+        width: 90%;
+        max-width: 720px;
+        padding: 40px 32px;
+        background: rgba(255, 255, 255, 0.07);
+        backdrop-filter: blur(24px) saturate(190%);
+        -webkit-backdrop-filter: blur(24px) saturate(190%);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 64px;
+        box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.3);
+        transition: all 0.3s;
+      }
+      .content h1 {
+        font-size: 72px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        margin-bottom: 12px;
+        animation: slideDown 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+        text-shadow: 0 4px 24px rgba(0, 0, 0, 0.6);
+        background: linear-gradient(135deg, #ffffff 0%, #ffd8a0 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+      .content p {
+        font-size: 22px;
+        font-weight: 400;
+        letter-spacing: 0.3px;
+        margin-bottom: 28px;
+        animation: fadeUp 1.2s ease;
+        text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+        color: rgba(255, 255, 255, 0.9);
+      }
+      .btn-main {
+        display: inline-block;
+        padding: 16px 44px;
+        border-radius: 60px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 18px;
+        letter-spacing: 0.5px;
+        color: #fff;
+        background: rgba(255, 140, 0, 0.85);
+        backdrop-filter: blur(4px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        box-shadow: 0 8px 24px rgba(255, 140, 0, 0.3);
+        transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        animation: zoomIn 1.4s ease;
+      }
+      .btn-main:hover {
+        background: #ffffff;
+        color: #ff8c00;
+        transform: translateY(-6px) scale(1.02);
+        box-shadow: 0 16px 40px rgba(255, 140, 0, 0.4);
+        border-color: rgba(255, 255, 255, 0.7);
+      }
+
+      /* Swiper controls */
+      .swiper-button-next,
+      .swiper-button-prev {
+        position: absolute;
+        top: 50%;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: rgba(255, 255, 255, 0.7);
+        background: rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-radius: 40px;
+        width: 48px;
+        height: 48px;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+        transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease, color 0.25s ease;
+      }
+      .swiper-button-next {
+        right: 26px;
+      }
+      .swiper-button-prev {
+        left: 26px;
+      }
+      .swiper-button-next:hover,
+      .swiper-button-prev:hover {
+        background: rgba(255, 255, 255, 0.2);
+        color: #fff;
+        transform: translateY(-4px) scale(1.08);
+        box-shadow: 0 20px 38px rgba(255, 179, 71, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      }
+      .swiper-button-next.arrow-pop,
+      .swiper-button-prev.arrow-pop {
+        animation: arrowPop 0.34s ease;
+      }
+      .swiper-button-next::after,
+      .swiper-button-prev::after {
+        font-size: 20px;
+        font-weight: 700;
+      }
+      .swiper-pagination-bullet {
+        width: 14px;
+        height: 14px;
+        background: rgba(255, 255, 255, 0.5);
+        backdrop-filter: blur(4px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        opacity: 0.8;
+        transition: 0.3s;
+      }
+      .swiper-pagination-bullet-active {
+        background: #ff8c00;
+        transform: scale(1.3);
+        border-color: #ff8c00;
+        box-shadow: 0 0 18px #ff8c00;
+      }
+      .swiper-pagination {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 28px;
+        z-index: 10;
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+      }
+
+      /* ----- section titles / htwo ----- */
+      h2.htwo {
+        font-size: 46px;
+        font-weight: 700;
+        text-align: center;
+        margin-bottom: 12px;
+        color: #fff;
+        letter-spacing: -0.02em;
+        text-shadow: 0 2px 20px rgba(0, 0, 0, 0.3);
+        position: relative;
+        display: inline-block;
+        left: 50%;
+        transform: translateX(-50%);
+        background: linear-gradient(145deg, #ffffff, #ffd8a0);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-top: 60px;
+        margin-bottom: 40px;
+      }
+
+      /* ----- mid list (discover) ----- */
+      .mid {
+        list-style: none;
+        padding: 0;
+        margin: 48px auto 0;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 28px;
+        max-width: 1200px;
+      }
+      .mid li {
+        padding: 28px 22px;
+        font-size: 18px;
+        font-weight: 500;
+        letter-spacing: 0.2px;
+        color: #f0f4ff;
+        background: rgba(255, 255, 255, 0.04);
+        backdrop-filter: blur(14px) saturate(170%);
+        -webkit-backdrop-filter: blur(14px) saturate(170%);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 40px;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .mid li::before {
+        content: "✦";
+        color: #ff8c00;
+        font-size: 26px;
+        font-weight: 300;
+        line-height: 1;
+        margin-right: 6px;
+        transition: 0.3s;
+        filter: drop-shadow(0 0 8px #ff8c0088);
+      }
+      .mid li:hover {
+        transform: translateY(-10px) scale(1.01);
+        background: rgba(255, 140, 0, 0.15);
+        border-color: rgba(255, 140, 0, 0.4);
+        box-shadow: 0 24px 48px rgba(255, 140, 0, 0.15);
+        backdrop-filter: blur(20px) saturate(200%);
+        color: #fff;
+      }
+      .mid li:hover::before {
+        color: #fff;
+        transform: scale(1.2) rotate(10deg);
+        filter: drop-shadow(0 0 16px #ff8c00);
+      }
+
+      /* ----- GLASS NAVBAR (iOS style) ----- */
+      .glass-navbar {
+        position: fixed;
+        top: 15px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 95%;
+        z-index: 999;
+        background: rgba(255, 255, 255, 0.04);
+        backdrop-filter: blur(30px);
+        -webkit-backdrop-filter: blur(30px);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 25px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
+        padding: 10px 20px;
+        transition: 0.4s;
+      }
+      .navbar-brand {
+        color: #fff;
+        font-size: 26px;
+        font-weight: 700;
+      }
+      .navbar-brand i {
+        color: #ff9800;
+        margin-right: 8px;
+      }
+      .navbar-brand:hover {
+        color: #fff;
+      }
+      .nav-link {
+        color: #fff;
+        font-weight: 500;
+        margin: 0 12px;
+        position: relative;
+        transition: 0.3s;
+      }
+      .nav-link:hover {
+        color: #ff9800;
+      }
+      .nav-link.active {
+        color: #ff9800;
+      }
+      .nav-link::after {
+        content: '';
+        position: absolute;
+        bottom: -6px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 0;
+        height: 2px;
+        background: #ff9800;
+        transition: 0.4s;
+      }
+      .nav-link:hover::after {
+        width: 100%;
+      }
+      .nav-btn {
+        text-decoration: none;
+        color: #fff;
+        background: linear-gradient(135deg, #ff9800, #ff6f00);
+        padding: 10px 25px;
+        border-radius: 40px;
+        font-weight: 600;
+        transition: 0.4s;
+      }
+      .nav-btn:hover {
+        transform: translateY(-3px);
+        color: #fff;
+        box-shadow: 0 10px 30px rgba(255, 152, 0, 0.4);
+      }
+      .navbar-toggler {
+        border: none;
+        color: #fff;
+      }
+      .navbar-toggler:focus {
+        box-shadow: none;
+      }
+      @media (max-width: 991px) {
+        .glass-navbar {
+          width: 96%;
+        }
+        .navbar-collapse {
+          margin-top: 20px;
+          text-align: center;
+        }
+        .nav-link {
+          margin: 12px 0;
+        }
+        .nav-btn {
+          display: inline-block;
+          margin-top: 15px;
+        }
+      }
+
+      /* ----- STATS SECTION ----- */
+      .stats-section {
+        padding: 80px 20px;
+      }
+      .stats-box {
+        max-width: 1100px;
+        margin: auto;
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 30px;
+        padding: 40px;
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(28px);
+        -webkit-backdrop-filter: blur(28px);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 35px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+      }
+      .stat-item h2 {
+        font-size: 48px;
+        font-weight: 700;
+        background: linear-gradient(135deg, #fff, #ffb347);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 4px;
+      }
+      .stat-item p {
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 18px;
+        letter-spacing: 1px;
+      }
+
+      /* ----- TRANSPORT / CARDS SECTION ----- */
+      .transport-section {
+        padding: 40px 20px 80px;
+      }
+      .transport-container {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 30px;
+        max-width: 1400px;
+        margin: auto;
+      }
+      .transport-card {
+        flex: 0 0 calc(25% - 23px);
+        position: relative;
+        overflow: hidden;
+        border-radius: 30px;
+        background: rgba(255, 255, 255, 0.04);
+        backdrop-filter: blur(22px);
+        -webkit-backdrop-filter: blur(22px);
+        border: 1px solid rgba(255, 255, 255, 0.10);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+        transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.45s ease, border-color 0.45s ease;
+        animation: cardBreath 6s ease-in-out infinite;
+      }
+      .transport-card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        background: linear-gradient(115deg, transparent 0%, rgba(255, 255, 255, 0.22) 42%, transparent 58%);
+        transform: translateX(-140%);
+        transition: transform 0.7s ease;
+        pointer-events: none;
+      }
+      .transport-card::after {
+        content: "";
+        position: absolute;
+        left: 22px;
+        right: 22px;
+        bottom: 0;
+        z-index: 3;
+        height: 3px;
+        border-radius: 999px;
+        background: linear-gradient(90deg, transparent, #ffb347, #ffffff, transparent);
+        transform: scaleX(0);
+        transform-origin: center;
+        transition: transform 0.42s ease;
+      }
+      .transport-card:hover {
+        transform: translateY(-14px) scale(1.015);
+        border-color: rgba(255, 179, 71, 0.45);
+        box-shadow: 0 26px 58px rgba(255, 140, 0, 0.25), 0 10px 35px rgba(0, 0, 0, 0.45);
+      }
+      .transport-card:hover::before {
+        transform: translateX(140%);
+      }
+      .transport-card:hover::after {
+        transform: scaleX(1);
+      }
+      .transport-card img {
+        width: 100%;
+        height: 240px;
+        object-fit: cover;
+        display: block;
+        filter: saturate(0.92) contrast(1);
+        transition: transform 0.65s ease, filter 0.65s ease;
+      }
+      .transport-card:hover img {
+        transform: scale(1.12);
+        filter: saturate(1.16) contrast(1.06);
+      }
+      .transport-content {
+        position: relative;
+        z-index: 4;
+        padding: 20px;
+      }
+      .transport-content h4 {
+        color: #fff;
+        margin-bottom: 10px;
+        font-size: 24px;
+        transition: color 0.35s ease, transform 0.35s ease;
+      }
+      .transport-content p {
+        color: rgba(255, 255, 255, 0.8);
+        line-height: 1.7;
+      }
+      .transport-card:hover .transport-content h4 {
+        color: #ffcf8a;
+        transform: translateX(4px);
+      }
+      .transport-card .btn-main {
+        position: relative;
+        overflow: hidden;
+      }
+      .transport-card .btn-main::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+        transform: translateX(-120%);
+        transition: transform 0.45s ease;
+      }
+      .transport-card:hover .btn-main::before {
+        transform: translateX(120%);
+      }
+      .feature-card,
+      .expedition-card {
+        position: relative;
+        overflow: hidden;
+        transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.45s ease, border-color 0.45s ease;
+      }
+      .feature-card::after,
+      .expedition-card::after {
+        content: "";
+        position: absolute;
+        left: 22px;
+        right: 22px;
+        bottom: 0;
+        height: 3px;
+        border-radius: 999px;
+        background: linear-gradient(90deg, transparent, #ffb347, #fff, transparent);
+        transform: scaleX(0);
+        transition: transform 0.42s ease;
+      }
+      .feature-card:hover,
+      .expedition-card:hover {
+        transform: translateY(-12px) scale(1.015);
+        border-color: rgba(255, 179, 71, 0.4);
+        box-shadow: 0 24px 55px rgba(255, 140, 0, 0.22);
+      }
+      .feature-card:hover::after,
+      .expedition-card:hover::after {
+        transform: scaleX(1);
+      }
+      @media (max-width: 992px) {
+        .transport-card {
+          flex: 0 0 calc(50% - 15px);
+        }
+      }
+      @media (max-width: 576px) {
+        .transport-card {
+          flex: 0 0 100%;
+        }
+      }
+
+      /* ----- VIDEO SECTION (glass) ----- */
+      .video-section {
+        width: 100%;
+        padding: 80px 20px 100px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        position: relative;
+        overflow: hidden;
+      }
+      .video-section::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(11, 13, 18, 0.55), rgba(11, 13, 18, 0.9)), url("glacier mountain2.jpg") center / cover no-repeat;
+        opacity: 0.55;
+        transform: scale(1.04);
+      }
+      .video-section::after {
+        content: "";
+        position: absolute;
+        left: 8%;
+        right: 8%;
+        bottom: 24px;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+      }
+      .video-card {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        max-width: 1200px;
+        padding: 35px;
+        border-radius: 35px;
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(25px);
+        -webkit-backdrop-filter: blur(25px);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+        transition: 0.4s;
+      }
+      .video-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 25px 60px rgba(255, 140, 0, 0.20);
+      }
+      .video-card h2 {
+        text-align: center;
+        font-size: 42px;
+        margin-bottom: 15px;
+        background: linear-gradient(135deg, #fff, #ffb347);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .video-card p {
+        text-align: center;
+        color: rgba(255, 255, 255, 0.8);
+        margin-bottom: 30px;
+        font-size: 18px;
+      }
+      .video-wrapper {
+        position: relative;
+        width: 100%;
+        padding-top: 56.25%;
+        overflow: hidden;
+        border-radius: 25px;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+      }
+      .video-wrapper iframe {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+      }
+      .video-wrapper video,
+      .frame-wrapper video {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border: 0;
+      }
+      @media (max-width: 768px) {
+        .video-card {
+          padding: 20px;
+        }
+        .video-card h2 {
+          font-size: 30px;
+        }
+        .video-card p {
+          font-size: 15px;
+        }
+      }
+
+      /* ----- MAP + VIDEO DOUBLE GLASS SECTION ----- */
+      .explore-section {
+        padding: 80px 20px 110px;
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(180deg, rgba(11, 13, 18, 0.78), rgba(11, 13, 18, 0.92)), url("flag 3.jpg") center / cover fixed no-repeat;
+      }
+      .explore-section::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at 18% 22%, rgba(255, 179, 71, 0.18), transparent 32%), linear-gradient(90deg, rgba(255, 255, 255, 0.06), transparent 55%);
+        pointer-events: none;
+      }
+      .explore-section::after {
+        content: "";
+        position: absolute;
+        inset: auto 0 0;
+        height: 140px;
+        background: linear-gradient(0deg, #0b0d12, transparent);
+        pointer-events: none;
+      }
+      .explore-container {
+        position: relative;
+        z-index: 1;
+        max-width: 1400px;
+        margin: auto;
+        display: flex;
+        gap: 35px;
+        flex-wrap: wrap;
+      }
+      .glass-box {
+        flex: 1;
+        min-width: 350px;
+        padding: 30px;
+        border-radius: 30px;
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(25px);
+        -webkit-backdrop-filter: blur(25px);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+        transition: 0.4s;
+      }
+      .glass-box:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 25px 60px rgba(255, 140, 0, 0.20);
+      }
+      .glass-box h2 {
+        text-align: center;
+        margin-bottom: 12px;
+        font-size: 34px;
+        background: linear-gradient(135deg, #fff, #ffb347);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .glass-box p {
+        text-align: center;
+        color: rgba(255, 255, 255, 0.75);
+        margin-bottom: 25px;
+      }
+      .frame-wrapper {
+        position: relative;
+        width: 100%;
+        padding-top: 56.25%;
+        overflow: hidden;
+        border-radius: 22px;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.35);
+      }
+      .frame-wrapper iframe {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+      }
+      .everest-feature {
+        position: relative;
+        z-index: 1;
+        max-width: 1400px;
+        margin: 55px auto 0;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(320px, 0.9fr);
+        gap: 36px;
+        align-items: center;
+      }
+      .everest-details {
+        padding: 34px;
+        border-radius: 30px;
+        background: rgba(255, 255, 255, 0.06);
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
+        border: 1px solid rgba(255, 255, 255, 0.13);
+        box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+      }
+      .everest-details h2 {
+        font-size: 42px;
+        margin-bottom: 14px;
+        background: linear-gradient(135deg, #fff, #ffb347);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .everest-details p {
+        color: rgba(255, 255, 255, 0.78);
+        line-height: 1.8;
+        margin-bottom: 22px;
+      }
+      .everest-facts {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+      }
+      .everest-fact {
+        padding: 16px;
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.07);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      .everest-fact strong {
+        display: block;
+        color: #fff;
+        font-size: 22px;
+      }
+      .everest-fact span {
+        color: rgba(255, 255, 255, 0.68);
+        font-size: 13px;
+      }
+      .everest-photo {
+        position: relative;
+        min-height: 420px;
+        border-radius: 34px;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      }
+      .everest-photo img {
+        width: 100%;
+        height: 100%;
+        min-height: 420px;
+        object-fit: cover;
+        display: block;
+        animation: mountainFloat 7s ease-in-out infinite;
+      }
+      .everest-photo::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(145deg, transparent 45%, rgba(255, 179, 71, 0.18));
+      }
+      @media (max-width: 768px) {
+        .explore-container {
+          flex-direction: column;
+        }
+        .glass-box {
+          min-width: 100%;
+        }
+        .everest-feature {
+          grid-template-columns: 1fr;
+        }
+        .everest-facts {
+          grid-template-columns: 1fr;
+        }
+        .everest-details h2 {
+          font-size: 32px;
+        }
+        .everest-photo,
+        .everest-photo img {
+          min-height: 320px;
+        }
+      }
+
+      /* ----- KEYFRAMES ----- */
+      @keyframes arrowPop {
+        0% {
+          transform: scale(1);
+        }
+        45% {
+          transform: translateY(-5px) scale(1.18);
+          box-shadow: 0 24px 44px rgba(255, 179, 71, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+      @keyframes mountainFloat {
+        0%,
+        100% {
+          transform: scale(1.02) translateY(0);
+        }
+        50% {
+          transform: scale(1.08) translateY(-10px);
+        }
+      }
+      @keyframes cardBreath {
+        0%,
+        100% {
+          box-shadow: 0 15px 35px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+        }
+        50% {
+          box-shadow: 0 18px 42px rgba(255, 179, 71, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.13);
+        }
+      }
+      @keyframes slideDown {
+        0% {
+          opacity: 0;
+          transform: translateY(-70px) scale(0.96);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+      @keyframes fadeUp {
+        0% {
+          opacity: 0;
+          transform: translateY(50px);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      @keyframes zoomIn {
+        0% {
+          opacity: 0;
+          transform: scale(0.7);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      /* responsive tweaks for hero content */
+      @media (max-width: 768px) {
+        .content {
+          padding: 28px 20px;
+          border-radius: 40px;
+          width: 92%;
+          backdrop-filter: blur(20px);
+        }
+        .content h1 {
+          font-size: 44px;
+        }
+        .content p {
+          font-size: 18px;
+          margin-bottom: 22px;
+        }
+        .btn-main {
+          padding: 14px 32px;
+          font-size: 16px;
+        }
+        .mid {
+          grid-template-columns: 1fr;
+          gap: 18px;
+        }
+        .mid li {
+          padding: 20px 18px;
+          font-size: 16px;
+        }
+        .swiper-button-next,
+        .swiper-button-prev {
+          width: 38px;
+          height: 38px;
+        }
+        .swiper-button-next::after,
+        .swiper-button-prev::after {
+          font-size: 16px;
+        }
+        h2.htwo {
+          font-size: 32px;
+        }
+        .stats-box {
+          flex-direction: column;
+          gap: 20px;
+        }
+        .stat-item h2 {
+          font-size: 38px;
+        }
+      }
+      .testimonials{
+    padding:80px 8%;
+    text-align:center;
+}
+
+.testimonials h2{
+    color:#fff;
+    font-size:2.5rem;
+    margin-bottom:50px;
+}
+
+.testimonial-container{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+    gap:30px;
+}
+
+.testimonial-card{
+    background:rgba(255,255,255,0.08);
+    backdrop-filter:blur(15px);
+    border:1px solid rgba(255,255,255,.15);
+    border-radius:20px;
+    padding:30px;
+    text-align:left;
+    color:#fff;
+    transition:.4s ease;
+}
+
+.testimonial-card:hover{
+    transform:translateY(-10px);
+    box-shadow:0 15px 35px rgba(0,0,0,.35);
+}
+
+.stars{
+    font-size:1.3rem;
+    margin-bottom:20px;
+}
+
+.user{
+    display:flex;
+    align-items:center;
+    gap:15px;
+    margin-bottom:20px;
+}
+
+.avatar{
+    width:55px;
+    height:55px;
+    border-radius:50%;
+    background:#0ea5e9;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:1.5rem;
+}
+
+.user h3{
+    margin:0;
+    font-size:1.2rem;
+}
+
+.user span{
+    color:#ccc;
+    font-size:.95rem;
+}
+
+.testimonial-card p{
+    line-height:1.8;
+    color:#e5e5e5;
+    font-style:italic;
+}
+.footer{
+    position:relative;
+    margin-top:100px;
+    background:rgba(10,15,25,.9);
+    backdrop-filter:blur(15px);
+    color:#fff;
+    overflow:hidden;
+}
+
+.footer-wave{
+    height:4px;
+    background:linear-gradient(90deg,#00d4ff,#00ffae,#00d4ff);
+    background-size:300% 100%;
+    animation:wave 6s linear infinite;
+}
+
+@keyframes wave{
+    0%{background-position:0%;}
+    100%{background-position:300%;}
+}
+
+.footer-container{
+    max-width:1200px;
+    margin:auto;
+    padding:70px 20px;
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:40px;
+}
+
+.footer-box h2,
+.footer-box h3{
+    margin-bottom:20px;
+}
+
+.footer-box p{
+    color:#ccc;
+    line-height:1.8;
+}
+
+.footer-box a{
+    display:block;
+    color:#ccc;
+    text-decoration:none;
+    margin:12px 0;
+    transition:.3s;
+}
+
+.footer-box a:hover{
+    color:#00d4ff;
+    transform:translateX(8px);
+}
+
+.social-icons{
+    display:flex;
+    gap:15px;
+    margin-top:20px;
+}
+
+.social-icons a{
+    width:48px;
+    height:48px;
+    border-radius:50%;
+    background:rgba(255,255,255,.08);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    color:#fff;
+    font-size:20px;
+    transition:.4s;
+}
+
+.social-icons a:hover{
+    background:#00d4ff;
+    color:#000;
+    transform:translateY(-8px) rotate(360deg);
+}
+
+.footer-bottom{
+    border-top:1px solid rgba(255,255,255,.1);
+    padding:20px;
+    text-align:center;
+    color:#aaa;
+}
+
+/*==========================
+  3D Mountain Section
+===========================*/
+
+.mountain-3d{
+    padding:90px 8%;
+    text-align:center;
+    position:relative;
+}
+
+.section-title h2{
+    color:#fff;
+    font-size:2.8rem;
+    margin-bottom:15px;
+}
+
+.section-title p{
+    color:#dcdcdc;
+    max-width:750px;
+    margin:auto;
+    line-height:1.8;
+    margin-bottom:45px;
+}
+
+.mountain-viewer{
+    width:100%;
+    max-width:1100px;
+    margin:auto;
+    border-radius:22px;
+    overflow:hidden;
+    background:rgba(255,255,255,.08);
+    backdrop-filter:blur(18px);
+    border:1px solid rgba(255,255,255,.12);
+    box-shadow:0 20px 60px rgba(0,0,0,.35);
+    transition:.4s;
+}
+
+.mountain-viewer:hover{
+    transform:translateY(-8px);
+    box-shadow:0 30px 70px rgba(0,0,0,.45);
+}
+
+.mountain-viewer iframe{
+    width:100%;
+    height:650px;
+    display:block;
+}
+
+.viewer-info{
+    display:flex;
+    justify-content:center;
+    gap:25px;
+    margin-top:35px;
+    flex-wrap:wrap;
+}
+
+.info-box{
+    padding:16px 28px;
+    border-radius:50px;
+    background:rgba(255,255,255,.08);
+    backdrop-filter:blur(10px);
+    border:1px solid rgba(255,255,255,.15);
+    color:#fff;
+    font-weight:600;
+    transition:.35s;
+}
+
+.info-box:hover{
+    transform:translateY(-6px);
+    background:#00b4ff;
+    color:#000;
+}
+
+@media(max-width:768px){
+
+    .mountain-viewer iframe{
+        height:400px;
+    }
+
+    .section-title h2{
+        font-size:2rem;
+    }
+
+}
+.footer{
+    position: relative;
+    overflow: hidden;
+    color: #fff;
+    padding: 100px 0 0;
+
+    background:
+        linear-gradient(rgba(5,10,20,.75), rgba(5,10,20,.92)),
+        url("mount\ everst.png") center/cover no-repeat;
+
+    backdrop-filter: blur(10px);
+}
+
+/* ----- LIGHTWEIGHT SITE POLISH ----- */
+.navbar-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1.05rem, 2vw, 1.45rem);
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, .38);
+}
+
+.navbar-brand i { margin-right: 0; }
+
+/* Keep the glass effect only where it matters: the navigation and hero.
+   Removing it from repeated cards avoids expensive repainting while scrolling. */
+.transport-card, .feature-card, .expedition-card, .testimonial-card,
+.glass-box, .video-card, .stats-box, .info-box {
+    background: linear-gradient(145deg, rgba(255,255,255,.075), rgba(255,255,255,.025));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border: 1px solid rgba(255,255,255,.12);
+    box-shadow: 0 14px 32px rgba(0,0,0,.24);
+}
+
+.transport-card, .feature-card, .expedition-card, .testimonial-card,
+.gallery-item, .glass-box, .video-card, .info-box {
+    will-change: transform;
+    transition: transform .32s cubic-bezier(.2,.8,.2,1), box-shadow .32s ease, border-color .32s ease, background-color .32s ease;
+}
+
+.transport-card:hover, .feature-card:hover, .expedition-card:hover,
+.testimonial-card:hover, .gallery-item:hover, .glass-box:hover,
+.video-card:hover, .info-box:hover {
+    transform: translate3d(0, -7px, 0);
+    border-color: rgba(255, 173, 76, .55);
+    box-shadow: 0 22px 42px rgba(0, 0, 0, .34), 0 0 0 1px rgba(255, 150, 32, .08);
+}
+
+.gallery-item { border: 1px solid rgba(255,255,255,.1); }
+.gallery-item img { transition: transform .45s cubic-bezier(.2,.8,.2,1); }
+
+/* A single native reveal system replaces many ScrollTrigger instances. */
+.reveal-ready {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0) scale(.985);
+}
+
+.reveal-ready.reveal-visible {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    transition: opacity .56s ease, transform .56s cubic-bezier(.16,1,.3,1);
+    transition-delay: var(--reveal-delay, 0ms);
+}
+
+.transport-section, .features, .expeditions, .gallery, .testimonials, .mountain-3d {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 720px;
+}
+
+@media (max-width: 768px) {
+    .transport-container, .features-container, .expedition-container { gap: 18px; }
+    .transport-card img { height: 210px; }
+    .navbar-brand { letter-spacing: .05em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+    }
+}
+.navbar-brand{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    color:#fff !important;
+    font-weight:700;
+    font-size:1.5rem;
+}
+
+.logo-img{
+    width:50px;
+    height:50px;
+    object-fit:contain;
+    transition:.4s ease;
+}
+
+.navbar-brand:hover .logo-img{
+    transform:rotate(-8deg) scale(1.1);
+}
+    </style>
+  </head>
+
+  <body>
+   
+    <nav class="navbar navbar-expand-lg fixed-top glass-navbar">
+      <div class="container">
+        <a class="navbar-brand" href="#" aria-label="Alpine Ascents home">
+          <img src="logo.png" alt="Alpine Ascents Logo" class="logo-img">
+          
+          Alpine Ascents
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <div class="collapse navbar-collapse" id="menu">
+          <ul class="navbar-nav mx-auto">
+            <li class="nav-item"><a class="nav-link active" href="#">Home</a></li>
+            <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+            <li class="nav-item"><a class="nav-link" href="#history">History</a></li>
+            <li class="nav-item"><a class="nav-link" href="#types">Types</a></li>
+            <li class="nav-item"><a class="nav-link" href="#techniques">Techniques</a></li>
+            <li class="nav-item"><a class="nav-link" href="#gallery">Gallery</a></li>
+            <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+          </ul>
+          <a href="#" class="nav-btn">Explore</a>
+        </div>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <div class="swiper heroSwiper">
+        <div class="swiper-wrapper">
+          <!-- Slide 1 -->
+          <div class="swiper-slide">
+            <img src="glacier mountain2.jpg" alt="Mountain" />
+            <div class="overlay"></div>
+            <div class="content">
+              <h1>Explore</h1>
+              <p>Adventure Begins Here</p>
+              <a href="#" class="btn-main">Explore Now</a>
+            </div>
+          </div>
+          <!-- Slide 2 -->
+          <div class="swiper-slide">
+            <img src="flag 3.jpg" alt="Mountain flag" />
+            <div class="overlay"></div>
+            <div class="content">
+              <h1>Reach New Heights</h1>
+              <p>Experience Nature Like Never Before</p>
+              <a href="#" class="btn-main">Discover</a>
+            </div>
+          </div>
+          <!-- Slide 3 -->
+          <div class="swiper-slide">
+            <img src="glacier 3.jpg" alt="Glacier" />
+            <div class="overlay"></div>
+            <div class="content">
+              <h1>Khumbu Glacier</h1>
+              <p>Your Journey Starts Today</p>
+              <a href="#" class="btn-main">Get Started</a>
+            </div>
+          </div>
+          <!-- Video Slide -->
+          <div class="swiper-slide">
+            <video autoplay muted loop playsinline>
+              <source src="vedio 2.mp4" type="video/mp4" />
+            </video>
+            <div class="overlay"></div>
+            <div class="content">
+              <h1>Vatnajökull Glacier</h1>
+              <p>Discover Nature Like Never Before</p>
+              <a href="#" class="btn-main">Explore</a>
+            </div>
+          </div>
+        </div>
+        <!-- Controls -->
+        <div class="swiper-pagination"></div>
+        <div class="swiper-button-next"></div>
+        <div class="swiper-button-prev"></div>
+      </div>
+
+      <h2 class="htwo">Discover the Spirit of Alpine Ascents</h2>
+      <ul class="mid">
+        <li>Professional Mountaineering Guides</li>
+        <li>Safe & Responsible Adventures</li>
+        <li>Explore Famous Mountains & Glaciers</li>
+        <li>Modern Climbing Techniques</li>
+        <li>Adventure Planning & Travel Tips</li>
+        <li>Inspiring Stories from Climbers</li>
+      </ul>
+    </section>
+
+    <!-- =========================
+    STATS SECTION
+    ========================== -->
+    <section class="stats-section">
+      <div class="container">
+        <div class="stats-box">
+          <div class="stat-item">
+            <h2 class="counter">8000+</h2>
+            <p>Mountains</p>
+          </div>
+          <div class="stat-item">
+            <h2 class="counter">200+</h2>
+            <p>Expeditions</p>
+          </div>
+          <div class="stat-item">
+            <h2 class="counter">100+</h2>
+            <p>Expert Guides</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================
+    TRANSPORT / CARDS (Mountain Adventures)
+    ========================== -->
+    <section class="transport-section">
+      <h2 class="htwo">Mountain Adventures</h2>
+      <div class="transport-container">
+        <!-- Local gallery cards -->
+        <div class="transport-card"><img src="wheather 1.jpg" alt="Mountain weather" loading="lazy"><div class="transport-content"><h4>Mountain Weather</h4><p>Check live weather conditions before your climbing adventure.</p><a href="#" class="btn-main" style="padding:10px 28px;font-size:14px;">Explore</a></div></div>
+        <div class="transport-card"><img src="wheather 2.jpg" alt="Weather view" loading="lazy"><div class="transport-content"><h4>Weather View</h4><p>Stay ready for fast-changing alpine skies and cold winds.</p><a href="#" class="btn-main" style="padding:10px 28px;font-size:14px;">Explore</a></div></div>
+        <div class="transport-card"><img src="hiking 1.jpg" alt="Mountain hiking" loading="lazy"><div class="transport-content"><h4>Mountain Hiking</h4><p>Enjoy guided hiking tours through breathtaking mountain trails.</p><a href="#" class="btn-main" style="padding:10px 28px;font-size:14px;">Explore</a></div></div>
+        <div class="transport-card"><img src="hiking 2.jpg" alt="Trail adventure" loading="lazy"><div class="transport-content"><h4>Trail Adventure</h4><p>Walk across scenic routes with views made for explorers.</p><a href="#" class="btn-main" style="padding:10px 28px;font-size:14px;">Explore</a></div></div>
+        <div class="transport-card"><img src="hiking 3.jpg" alt="Summit trek" loading="lazy"><div class="transport-content"><h4>Summit Trek</h4><p>Push higher with steady trails, clear plans, and mountain spirit.</p><a href="#" class="btn-main" style="padding:10px 28px;font-size:14px;">Explore</a></div></div>
+        <div class="transport-card"><img src="hiking helmet 1.jpg" alt="Climbing helmet" loading="lazy"><div class="transport-content"><h4>Safety Gear</h4><p>Use reliable helmets and protection for every climb.</p><a href="#" class="btn-main" style="padding:10px 28px;font-size:14px;">Explore</a></div></div>
+        <div class="transport-card"><img src="hiking helmet 2.jpg" alt="Alpine helmet" loading="lazy"><div class="transport-content"><h4>Alpine Helmet</h4><p>Prepare with proper equipment before stepping onto rough paths.</p><a href="#" class="btn-main" style="padding:10px 28px;font-size:14px;">Explore</a></div></div>
+        <div class="transport-card"><img src="glacier 3.jpg" alt="Glacier adventure" loading="lazy"><div class="transport-content"><h4>Glacier Adventure</h4><p>Walk across stunning glaciers with certified alpine guides.</p><a href="#" class="btn-main" style="padding:10px 28px;font-size:14px;">Explore</a></div></div>
+        <div class="transport-card"><img src="glacier mountain2.jpg" alt="Glacier mountain" loading="lazy"><div class="transport-content"><h4>Glacier Mountain</h4><p>Explore icy valleys and dramatic mountain landscapes.</p><a href="#" class="btn-main" style="padding:10px 28px;font-size:14px;">Explore</a></div></div>
+        <div class="transport-card"><img src="roping 1.jpg" alt="Rope climbing" loading="lazy"><div class="transport-content"><h4>Rope Climbing</h4><p>Professional rope climbing experiences for every skill level.</p><a href="#" class="btn-main" style="padding:10px 28px;font-size:14px;">Explore</a></div></div>
+        <div class="transport-card"><img src="roping 2.jpg" alt="Roping practice" loading="lazy"><div class="transport-content"><h4>Roping Practice</h4><p>Learn knots, anchors, and movement with confidence.</p><a href="#" class="btn-main" style="padding:10px 28px;font-size:14px;">Explore</a></div></div>
+        <div class="transport-card"><img src="roping 3.jpg" alt="Climbing rope" loading="lazy"><div class="transport-content"><h4>Climbing Rope</h4><p>Train with strong rope systems built for mountain terrain.</p><a href="#" class="btn-main" style="padding:10px 28px;font-size:14px;">Explore</a></div></div>
+        <div class="transport-card"><img src="roping 4.jpg" alt="Alpine rope" loading="lazy"><div class="transport-content"><h4>Alpine Rope</h4><p>Keep every route secure with careful rope technique.</p><a href="#" class="btn-main" style="padding:10px 28px;font-size:14px;">Explore</a></div></div>
+        <div class="transport-card"><img src="hook 1.jpg" alt="Climbing hook" loading="lazy"><div class="transport-content"><h4>Climbing Hook</h4><p>Carry trusted hardware for technical mountain routes.</p><a href="#" class="btn-main" style="padding:10px 28px;font-size:14px;">Explore</a></div></div>
+        <div class="transport-card"><img src="hook 2.jpg" alt="Rope hook" loading="lazy"><div class="transport-content"><h4>Rope Hook</h4><p>Small tools matter when the route gets serious.</p><a href="#" class="btn-main" style="padding:10px 28px;font-size:14px;">Explore</a></div></div>
+        <div class="transport-card"><img src="hook 3.jpg" alt="Safety hook" loading="lazy"><div class="transport-content"><h4>Safety Hook</h4><p>Build safer climbs with dependable alpine gear.</p><a href="#" class="btn-main" style="padding:10px 28px;font-size:14px;">Explore</a></div></div>
+        <div class="transport-card"><img src="tent 1.jpg" alt="Mountain camping" loading="lazy"><div class="transport-content"><h4>Mountain Camping</h4><p>Spend unforgettable nights under the stars in alpine camps.</p><a href="#" class="btn-main" style="padding:10px 28px;font-size:14px;">Explore</a></div></div>
+        <div class="transport-card"><img src="tent 2.jpg" alt="Alpine camp" loading="lazy"><div class="transport-content"><h4>Alpine Camp</h4><p>Rest close to nature with warm shelter and open skies.</p><a href="#" class="btn-main" style="padding:10px 28px;font-size:14px;">Explore</a></div></div>
+        <div class="transport-card"><img src="flag 1.jpg" alt="Summit flag" loading="lazy"><div class="transport-content"><h4>Summit Flag</h4><p>Celebrate the climb with a view from the top.</p><a href="#" class="btn-main" style="padding:10px 28px;font-size:14px;">Explore</a></div></div>
+        <div class="transport-card"><img src="flag 2.jpg" alt="Mountain flag" loading="lazy"><div class="transport-content"><h4>Mountain Flag</h4><p>Mark your journey across high ridges and bright peaks.</p><a href="#" class="btn-main" style="padding:10px 28px;font-size:14px;">Explore</a></div></div>
+        <div class="transport-card"><img src="flag 3.jpg" alt="Peak flag" loading="lazy"><div class="transport-content"><h4>Peak Flag</h4><p>Reach new heights with courage and careful planning.</p><a href="#" class="btn-main" style="padding:10px 28px;font-size:14px;">Explore</a></div></div>
+        <div class="transport-card"><img src="compass 1.jpg" alt="Compass" loading="lazy"><div class="transport-content"><h4>Compass Guide</h4><p>Navigate every mountain route with better direction.</p><a href="#" class="btn-main" style="padding:10px 28px;font-size:14px;">Explore</a></div></div>
+        <div class="transport-card"><img src="compass 2.jpg" alt="Navigation compass" loading="lazy"><div class="transport-content"><h4>Navigation</h4><p>Plan the way forward before the weather changes.</p><a href="#" class="btn-main" style="padding:10px 28px;font-size:14px;">Explore</a></div></div>
+        <div class="transport-card"><img src="map.jpg" alt="Mountain map" loading="lazy"><div class="transport-content"><h4>Mountain Map</h4><p>Study the route before the real adventure begins.</p><a href="#" class="btn-main" style="padding:10px 28px;font-size:14px;">Explore</a></div></div>
+        <div class="transport-card"><img src="mountain map 1.jpg" alt="Expedition map" loading="lazy"><div class="transport-content"><h4>Expedition Map</h4><p>Prepare routes, stops, and backup plans for the climb.</p><a href="#" class="btn-main" style="padding:10px 28px;font-size:14px;">Explore</a></div></div>
+        <div class="transport-card"><img src="mountain map 2.jpg" alt="Route planning" loading="lazy"><div class="transport-content"><h4>Route Planning</h4><p>Turn every trip into a cleaner, safer mountain plan.</p><a href="#" class="btn-main" style="padding:10px 28px;font-size:14px;">Explore</a></div></div>
+      </div>
+    </section>
+
+    <!-- =========================
+    VIDEO SECTION (glass)
+    ========================== -->
+    <section class="video-section">
+      <div class="video-card">
+        <h2>4K Mountain Documentary</h2>
+        <p>Experience the breathtaking beauty of K2 and Mount Everest in stunning 4K.</p>
+        <div class="video-wrapper">
+          <video autoplay muted loop playsinline controls>
+            <source src="video.mp4" type="video/mp4" />
+          </video>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================
+    MAP + VIDEO DOUBLE GLASS
+    ========================== -->
+    <section class="explore-section">
+      <div class="explore-container">
+        <!-- Google Map -->
+        <div class="glass-box">
+          <h2>Mount Everest Location</h2>
+          <p>Explore the exact location of Mount Everest on Google Maps.</p>
+          <div class="frame-wrapper">
+            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d13487.200187729508!2d86.91504549264445!3d27.988175012961655!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x39e854a215bd9ebd%3A0x576dcf806abbab2!2sMt%20Everest!5e1!3m2!1sen!2s!4v1783543581564!5m2!1sen!2s" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+          </div>
+        </div>
+        <!-- YouTube Video -->
+        <div class="glass-box">
+          <h2>4K Mountain Documentary</h2>
+          <p>Watch breathtaking footage of Everest & K2.</p>
+          <div class="frame-wrapper">
+            <video autoplay muted loop playsinline controls>
+              <source src="vedio 2.mp4" type="video/mp4" />
+            </video>
+          </div>
+        </div>
+      </div>
+      <div class="everest-feature">
+        <div class="everest-details">
+          <h2>Mount Everest</h2>
+          <p>Mount Everest is the highest mountain on Earth, standing in the Himalayas on the Nepal and Tibet border. Climbers prepare for thin air, freezing weather, and a long route where every step needs patience and planning.</p>
+          <div class="everest-facts">
+            <div class="everest-fact"><strong>8,849m</strong><span>Height</span></div>
+            <div class="everest-fact"><strong>Himalaya</strong><span>Range</span></div>
+            <div class="everest-fact"><strong>May</strong><span>Best season</span></div>
+          </div>
+        </div>
+        <div class="everest-photo">
+          <img src="glacier mountain2.jpg" alt="Mount Everest mountain view" loading="lazy" />
+        </div>
+      </div>
+    </section>
+    <section class="features">
+
+    <h2>Why Choose Alpine Ascents?</h2>
+
+    <div class="features-container">
+
+        <div class="feature-card">
+            <div class="icon">🧗</div>
+            <h3>Expert Climbers</h3>
+            <p>
+                Our experienced mountaineers have successfully guided climbers
+                across the world's highest peaks with professional support.
+            </p>
+        </div>
+
+        <div class="feature-card">
+            <div class="icon">🛡</div>
+            <h3>Safety First</h3>
+            <p>
+                Your safety is our priority. We provide certified guides,
+                quality equipment, and emergency support throughout every trip.
+            </p>
+        </div>
+
+        <div class="feature-card">
+            <div class="icon">🌍</div>
+            <h3>Global Destinations</h3>
+            <p>
+                Explore breathtaking destinations including Mount Everest,
+                K2, Annapurna, Kilimanjaro, and many more iconic mountains.
+            </p>
+        </div>
+
+        <div class="feature-card">
+            <div class="icon">🏕</div>
+            <h3>Adventure Experience</h3>
+            <p>
+                Enjoy unforgettable trekking, camping, glacier walks,
+                and high-altitude adventures with lifetime memories.
+            </p>
+        </div>
+
+    </div>
+    <section class="expeditions">
+
+    <h2>Recent Expeditions</h2>
+
+    <div class="expedition-container">
+
+        <div class="expedition-card">
+            <span class="year">2025</span>
+            <h3>🏔 Everest Expedition</h3>
+            <p>
+                Successfully guided climbers to the summit of Mount Everest,
+                delivering a safe and unforgettable Himalayan adventure.
+            </p>
+        </div>
+
+        <div class="expedition-card">
+            <span class="year">2025</span>
+            <h3>⛰ K2 Expedition</h3>
+            <p>
+                Conquered the world's second-highest mountain with expert guides,
+                advanced planning, and premium climbing support.
+            </p>
+        </div>
+
+        <div class="expedition-card">
+            <span class="year">2024</span>
+            <h3>🏕 Annapurna Trek</h3>
+            <p>
+                Led an incredible trekking experience through the Annapurna
+                region, showcasing Nepal's breathtaking landscapes.
+            </p>
+        </div>
+
+    </div>
+    <section class="gallery">
+
+    <h2>Adventure Gallery</h2>
+
+    <div class="gallery-grid">
+
+        <a href="images/everest1.jpg" class="gallery-item">
+            <img src="mount everst.png" alt="Mount Everest">
+        </a>
+
+        <a href="k2.png" class="gallery-item">
+            <img src="k2.png" alt="K2">
+        </a>
+
+        <a href="images/annapurna.jpg" class="gallery-item">
+            <img src="hiking 3.jpg" alt="Annapurna">
+        </a>
+
+        <a href="images/basecamp.jpg" class="gallery-item">
+            <img src="glacier 3.jpg" alt="Everest Base Camp">
+        </a>
+
+        <a href="images/climber.jpg" class="gallery-item">
+            <img src="flag 3.jpg" alt="Climber">
+        </a>
+
+        <a href="images/sunrise.jpg" class="gallery-item">
+            <img src="flag 2.jpg" alt="Mountain Sunrise">
+        </a>
+
+    </div>
+
+</section>
+
+</section>
+
+</section>
+<section class="testimonials">
+
+    <h2>What Our Adventurers Say</h2>
+
+    <div class="testimonial-container">
+
+        <!-- Testimonial 1 -->
+        <div class="testimonial-card">
+
+            <div class="stars">⭐⭐⭐⭐⭐</div>
+
+            <div class="user">
+                <div class="avatar">👤</div>
+                <div>
+                    <h3>Sarah Johnson</h3>
+                    <span>🇺🇸 United States</span>
+                </div>
+            </div>
+
+            <p>
+                "The Everest expedition was a once-in-a-lifetime experience.
+                Professional guides, breathtaking views, and excellent safety."
+            </p>
+
+        </div>
+
+        <!-- Testimonial 2 -->
+        <div class="testimonial-card">
+
+            <div class="stars">⭐⭐⭐⭐⭐</div>
+
+            <div class="user">
+                <div class="avatar">👤</div>
+                <div>
+                    <h3>Ali Khan</h3>
+                    <span>🇵🇰 Pakistan</span>
+                </div>
+            </div>
+
+            <p>
+                "K2 Base Camp tour exceeded all my expectations.
+                Everything was perfectly organized."
+            </p>
+
+        </div>
+
+        <!-- Testimonial 3 -->
+        <div class="testimonial-card">
+
+            <div class="stars">⭐⭐⭐⭐⭐</div>
+
+            <div class="user">
+                <div class="avatar">👤</div>
+                <div>
+                    <h3>David Wilson</h3>
+                    <span>🇨🇦 Canada</span>
+                </div>
+            </div>
+
+            <p>
+                "An unforgettable adventure with amazing mountain guides.
+                Highly recommended!"
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+<!-- ===========================
+     3D Mountain Experience
+=========================== -->
+
+<section class="mountain-3d" id="mountain3d">
+
+    <div class="section-title">
+        <h2>🏔 Explore the Mountain in 3D</h2>
+        <p>
+            Rotate, zoom, and explore a realistic 3D mountain range.
+            Experience the beauty of nature from every angle.
+        </p>
+    </div>
+
+    <div class="mountain-viewer">
+
+        <iframe
+            title="Mountain Range"
+            src="https://sketchfab.com/models/11ae7dd5100c4fdca8d1417fe069731a/embed"
+            frameborder="0"
+            allowfullscreen
+            mozallowfullscreen="true"
+            webkitallowfullscreen="true"
+            allow="autoplay; fullscreen; xr-spatial-tracking"
+            xr-spatial-tracking
+            execution-while-out-of-viewport
+            execution-while-not-rendered
+            web-share>
+        </iframe>
+
+    </div>
+
+    <div class="viewer-info">
+        <div class="info-box">
+            🏔 <span>Interactive 3D View</span>
+        </div>
+
+        <div class="info-box">
+            🔍 <span>Zoom & Rotate</span>
+        </div>
+
+        <div class="info-box">
+            🌍 <span>Realistic Mountain Terrain</span>
+        </div>
+    </div>
+
+</section>
+<footer class="footer">
+
+    <div class="stars"></div>
+    <div class="aurora aurora1"></div>
+    <div class="aurora aurora2"></div>
+
+    <div class="footer-container">
+
+        <div class="footer-box">
+            <h2>🏔 Alpine Ascents</h2>
+
+            <p>
+                Explore the world's highest mountains with professional guides,
+                unforgettable expeditions, and breathtaking adventures.
+            </p>
+
+            <div class="social-icons">
+                <a href="#"><i class="fab fa-facebook-f"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+                <a href="#"><i class="fab fa-x-twitter"></i></a>
+                <a href="#"><i class="fab fa-youtube"></i></a>
+            </div>
+        </div>
+
+        <div class="footer-box">
+            <h3>Quick Links</h3>
+
+            <a href="#home">Home</a>
+            <a href="#about">About</a>
+            <a href="#mountains">Mountains</a>
+            <a href="#gallery">Gallery</a>
+            <a href="#contact">Contact</a>
+        </div>
+
+        <div class="footer-box">
+            <h3>Top Destinations</h3>
+
+            <a href="#">Mount Everest</a>
+            <a href="#">K2</a>
+            <a href="#">Annapurna</a>
+            <a href="#">Matterhorn</a>
+            <a href="#">Kilimanjaro</a>
+        </div>
+
+        <div class="footer-box">
+
+            <h3>Contact</h3>
+
+            <p>📍 Kathmandu, Nepal</p>
+            <p>📧 info@alpineascents.com</p>
+            <p>📞 +977 980 000 0000</p>
+
+        </div>
+
+    </div>
+
+    <div class="footer-bottom">
+
+        <p>
+            © 2026 Alpine Ascents • Designed with ❤️ for Adventure Lovers
+            Asfad 
+        </p>
+
+    </div>
+
+</footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Swiper JS -->
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <!-- GSAP -->
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+    <!-- ScrollTrigger (optional, for fade-up) -->
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js"></script>
+
+    <script>
+      function initFallbackSlider() {
+        const slider = document.querySelector('.heroSwiper');
+        if (!slider || slider.classList.contains('swiper-initialized')) return;
+
+        const slides = Array.from(slider.querySelectorAll('.swiper-slide'));
+        const nextButton = slider.querySelector('.swiper-button-next');
+        const prevButton = slider.querySelector('.swiper-button-prev');
+        const pagination = slider.querySelector('.swiper-pagination');
+        let activeIndex = 0;
+        let timer;
+
+        pagination.innerHTML = slides.map((_, index) => `<span class="swiper-pagination-bullet" data-slide="${index}"></span>`).join('');
+        const bullets = Array.from(pagination.querySelectorAll('.swiper-pagination-bullet'));
+
+        function showSlide(index) {
+          activeIndex = (index + slides.length) % slides.length;
+          slides.forEach((slide, slideIndex) => {
+            slide.classList.toggle('fallback-active', slideIndex === activeIndex);
+            slide.classList.toggle('swiper-slide-active', slideIndex === activeIndex);
+          });
+          bullets.forEach((bullet, bulletIndex) => {
+            bullet.classList.toggle('swiper-pagination-bullet-active', bulletIndex === activeIndex);
+          });
+        }
+
+        function restartTimer() {
+          clearInterval(timer);
+          timer = setInterval(() => showSlide(activeIndex + 1), 4200);
+        }
+
+        function popButton(button) {
+          if (!button) return;
+          button.classList.remove('arrow-pop');
+          void button.offsetWidth;
+          button.classList.add('arrow-pop');
+        }
+
+        nextButton.addEventListener('click', () => {
+          showSlide(activeIndex + 1);
+          popButton(nextButton);
+          restartTimer();
+        });
+        prevButton.addEventListener('click', () => {
+          showSlide(activeIndex - 1);
+          popButton(prevButton);
+          restartTimer();
+        });
+        bullets.forEach((bullet) => {
+          bullet.addEventListener('click', () => {
+            showSlide(Number(bullet.dataset.slide));
+            restartTimer();
+          });
+        });
+
+        showSlide(0);
+        restartTimer();
+      }
+
+      const heroSlider = document.querySelector('.heroSwiper');
+      if (window.Swiper && heroSlider) {
+        try {
+          const swiper = new Swiper('.heroSwiper', {
+            loop: true,
+            autoplay: {
+              delay: 4200,
+              disableOnInteraction: false,
+            },
+            pagination: {
+              el: '.swiper-pagination',
+              clickable: true,
+            },
+            navigation: {
+              nextEl: '.swiper-button-next',
+              prevEl: '.swiper-button-prev',
+            },
+            effect: 'fade',
+            fadeEffect: { crossFade: true },
+            speed: 1000,
+            observer: true,
+            observeParents: true,
+          });
+
+          document.querySelectorAll('.swiper-button-next, .swiper-button-prev').forEach((button) => {
+            button.addEventListener('click', () => {
+              button.classList.remove('arrow-pop');
+              void button.offsetWidth;
+              button.classList.add('arrow-pop');
+            });
+          });
+        } catch (error) {
+          heroSlider.classList.remove('swiper-initialized');
+          initFallbackSlider();
+        }
+      } else {
+        initFallbackSlider();
+      }
+
+      if (window.gsap && window.ScrollTrigger) {
+        gsap.registerPlugin(ScrollTrigger);
+
+        gsap.from('.glass-navbar', {
+          y: -80,
+          opacity: 0,
+          duration: 1,
+          ease: 'power3.out',
+        });
+
+        gsap.utils.toArray('.transport-card, .feature-card, .expedition-card').forEach((card, index) => {
+          gsap.from(card, {
+            scrollTrigger: {
+              trigger: card,
+              start: 'top 90%',
+              toggleActions: 'play none none none',
+            },
+            y: 55,
+            opacity: 0,
+            scale: 0.94,
+            rotationX: 8,
+            duration: 0.75,
+            delay: (index % 4) * 0.04,
+            ease: 'back.out(1.45)',
+          });
+        });
+
+        gsap.utils.toArray('.mid li, .stat-item, .glass-box, .video-card').forEach((el) => {
+          gsap.from(el, {
+            scrollTrigger: {
+              trigger: el,
+              start: 'top 85%',
+              toggleActions: 'play none none none',
+            },
+            opacity: 0,
+            y: 55,
+            duration: 0.85,
+            ease: 'power3.out',
+          });
+        });
+
+        gsap.from('.everest-details', {
+          scrollTrigger: {
+            trigger: '.everest-feature',
+            start: 'top 82%',
+            toggleActions: 'play none none none',
+          },
+          x: -80,
+          opacity: 0,
+          duration: 1,
+          ease: 'power3.out',
+        });
+
+        gsap.from('.everest-photo', {
+          scrollTrigger: {
+            trigger: '.everest-feature',
+            start: 'top 82%',
+            toggleActions: 'play none none none',
+          },
+          x: 80,
+          opacity: 0,
+          scale: 0.94,
+          duration: 1,
+          ease: 'power3.out',
+        });
+
+        gsap.from('.everest-fact', {
+          scrollTrigger: {
+            trigger: '.everest-facts',
+            start: 'top 88%',
+            toggleActions: 'play none none none',
+          },
+          y: 28,
+          opacity: 0,
+          duration: 0.7,
+          stagger: 0.12,
+          ease: 'back.out(1.5)',
+        });
+      }
+    </script>
+
+    
+  </body>
+</html>
